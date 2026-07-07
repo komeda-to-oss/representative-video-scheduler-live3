@@ -1,0 +1,2045 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>代表動画 投稿スケジューラー</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202124;
+      --muted: #667085;
+      --line: #d8dee8;
+      --panel: #ffffff;
+      --soft: #f5f7fb;
+      --accent: #0f766e;
+      --accent-2: #c2410c;
+      --shadow: 0 12px 35px rgba(31, 41, 55, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.13), transparent 36%),
+        linear-gradient(315deg, rgba(194, 65, 12, 0.12), transparent 34%),
+        #f8fafc;
+      color: var(--ink);
+      font-family: "Yu Gothic UI", "Meiryo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.12;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .month-badge {
+      min-width: 150px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      text-align: right;
+      box-shadow: var(--shadow);
+    }
+
+    .month-badge span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .month-badge strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 20px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel,
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      color: #344054;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 11px;
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    textarea {
+      min-height: 126px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      border-color: #b9c3d0;
+      background: #fff;
+      color: #344054;
+    }
+
+    .danger {
+      border-color: #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--soft);
+      padding: 12px;
+      min-height: 78px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+      overflow: hidden;
+    }
+
+    .media-board {
+      margin-bottom: 14px;
+    }
+
+    .board-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 10px;
+    }
+
+    .board-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .board-head span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    .video-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      max-width: 320px;
+      width: 100%;
+      justify-self: center;
+    }
+
+    .thumb {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 9 / 16;
+      background: linear-gradient(135deg, #0f766e, #1f2937 62%, #c2410c);
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      padding: 12px;
+      overflow: hidden;
+      border: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .thumb img,
+    .thumb video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .thumb:focus-visible,
+    .preview-thumb:focus-visible {
+      outline: 3px solid rgba(15, 118, 110, 0.32);
+      outline-offset: 2px;
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      min-height: 36px;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .video-preview {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 8px;
+      background: #111827;
+      display: block;
+      object-fit: cover;
+      object-position: center;
+      max-height: 560px;
+    }
+
+    .video-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .video-empty {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 9 / 16;
+      border: 1px dashed #b9c3d0;
+      border-radius: 8px;
+      color: var(--muted);
+      background: #f8fafc;
+      font-size: 13px;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .card-actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .upload-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      border: 1px solid #b9c3d0;
+      border-radius: 8px;
+      background: #fff;
+      color: #344054;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .save-button {
+      min-height: 38px;
+      border: 1px solid #99f6e4;
+      background: #ecfdf5;
+      color: #115e59;
+      font-size: 13px;
+    }
+
+    .upload-button input {
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef4f7;
+      color: #344054;
+      font-size: 12px;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .num {
+      width: 54px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .date-cell {
+      width: 150px;
+      font-weight: 800;
+    }
+
+    .date-input {
+      min-height: 38px;
+      padding: 8px 9px;
+      font-weight: 700;
+    }
+
+    .status-cell {
+      width: 128px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 86px;
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status.ready {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .title-input {
+      min-height: 38px;
+      padding: 8px 10px;
+    }
+
+    .memo-input,
+    .url-input {
+      min-height: 38px;
+      padding: 8px 10px;
+    }
+
+    .media-cell {
+      width: 170px;
+    }
+
+    .file-control {
+      display: grid;
+      gap: 7px;
+    }
+
+    .file-control input[type="file"] {
+      padding: 7px;
+      font-size: 12px;
+    }
+
+    .file-name {
+      min-height: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-thumb {
+      min-height: 30px;
+      border: 1px solid #b9c3d0;
+      border-radius: 8px;
+      background: #fff;
+      color: #344054;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 8px;
+      white-space: normal;
+      text-align: left;
+    }
+
+    .preview-thumb:disabled {
+      cursor: not-allowed;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    .thumb-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(17, 24, 39, 0.72);
+    }
+
+    .thumb-modal.show {
+      display: flex;
+    }
+
+    .thumb-dialog {
+      width: min(980px, 100%);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+    }
+
+    .thumb-dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .thumb-dialog-head strong {
+      overflow-wrap: anywhere;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .close-preview {
+      min-width: 42px;
+      min-height: 38px;
+      border: 1px solid #b9c3d0;
+      background: #fff;
+      color: #344054;
+      font-size: 20px;
+      line-height: 1;
+      padding: 4px 10px;
+    }
+
+    .thumb-dialog-body {
+      display: grid;
+      gap: 10px;
+      place-items: center;
+      background: #111827;
+      padding: 12px;
+    }
+
+    .thumb-dialog-body img {
+      display: block;
+      width: 100%;
+      max-height: 76vh;
+      object-fit: contain;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .thumb-save-hint {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0.88;
+    }
+
+    .empty-note {
+      padding: 22px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.18s, transform 0.18s;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .app-lock {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: #f8fafc;
+    }
+
+    .app-lock.show {
+      display: grid;
+    }
+
+    .app-lock-box {
+      width: min(420px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .app-lock-box h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .app-lock-box p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .app-lock-box button {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .app-lock-error {
+      min-height: 20px;
+      margin-top: 8px;
+      color: #b42318;
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      header {
+        display: block;
+      }
+
+      .month-badge {
+        margin-top: 14px;
+        text-align: left;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .row,
+      .summary,
+      .media-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 1120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-lock" id="appLock">
+    <div class="app-lock-box">
+      <h1>パスコード入力</h1>
+      <p>このアプリを開くにはパスコードを入力してください。</p>
+      <input id="appPasscodeInput" type="password" autocomplete="off" placeholder="パスコード">
+      <button id="appUnlockButton" type="button">開く</button>
+      <div class="app-lock-error" id="appLockError"></div>
+    </div>
+  </div>
+
+  <main class="app">
+    <header>
+      <div>
+        <h1>代表動画 投稿スケジューラー</h1>
+        <p class="lead">月1回の収録で6本分をまとめ撮りし、公開日・タイトル・メモ・準備状況を一画面で管理できます。入力内容はこのブラウザに自動保存されます。</p>
+      </div>
+      <div class="month-badge">
+        <span>対象月</span>
+        <strong id="monthLabel">-</strong>
+      </div>
+    </header>
+
+    <section class="layout">
+      <form class="panel" id="settingsForm">
+        <h2 class="section-title">スケジュール設定</h2>
+
+        <div class="field">
+          <label for="month">対象月</label>
+          <input id="month" name="month" type="month">
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="shootDate">収録日</label>
+            <input id="shootDate" name="shootDate" type="date">
+          </div>
+          <div class="field">
+            <label for="startDate">初回投稿日</label>
+            <input id="startDate" name="startDate" type="date">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="interval">投稿間隔</label>
+            <select id="interval" name="interval">
+              <option value="7">毎週</option>
+              <option value="5">5日ごと</option>
+              <option value="10">10日ごと</option>
+              <option value="14">隔週</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="channel">投稿先</label>
+            <select id="channel" name="channel">
+              <option>YouTube</option>
+              <option>Instagram</option>
+              <option>TikTok</option>
+              <option>LinkedIn</option>
+              <option>X</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="titles">動画タイトル案（1行に1本、通常6本・追加可）</label>
+          <textarea id="titles" name="titles" placeholder="例）代表が語る今月の方針&#10;新サービス開発の裏側&#10;お客様から多い質問"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="sharePasscode">共有パスコード</label>
+          <input id="sharePasscode" name="sharePasscode" type="text" placeholder="例）SNova0101">
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">予定を作成</button>
+          <button class="secondary" type="button" id="copyCsv">CSVコピー</button>
+          <button class="secondary" type="button" id="downloadCsv">CSV保存</button>
+          <button class="secondary" type="button" id="copyShareLink">共有リンクコピー</button>
+          <button class="secondary" type="button" id="downloadShareHtml">共有用HTML保存</button>
+          <button class="secondary" type="button" id="downloadPublicIndex">公開用index保存</button>
+          <button class="secondary" type="button" id="downloadPublicZip">公開用ZIP保存</button>
+          <button class="secondary" type="button" id="copyPublishSteps">公開手順コピー</button>
+          <button class="secondary" type="button" id="addVideoSlot">動画枠を追加</button>
+          <button class="danger" type="button" id="clearAll">全て削除</button>
+          <button class="danger" type="button" id="reset">リセット</button>
+        </div>
+      </form>
+
+      <section>
+        <div class="summary" aria-label="概要">
+          <div class="metric">
+            <span>収録日</span>
+            <strong id="shootLabel">-</strong>
+          </div>
+          <div class="metric">
+            <span>公開期間</span>
+            <strong id="periodLabel">-</strong>
+          </div>
+          <div class="metric">
+            <span>投稿先</span>
+            <strong id="channelLabel">-</strong>
+          </div>
+        </div>
+
+        <div class="media-board" aria-label="今回出す動画">
+          <div class="board-head">
+            <h2>今回出す動画</h2>
+            <span id="videoCountLabel">6本分のサムネ・動画を確認</span>
+          </div>
+          <div class="media-grid" id="mediaGrid"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-label="投稿スケジュール">
+            <thead>
+              <tr>
+                <th class="num">No.</th>
+                <th class="date-cell">投稿日（変更可）</th>
+                <th>動画タイトル</th>
+                <th class="media-cell">代表サムネ</th>
+                <th class="media-cell">動画</th>
+                <th>メモ</th>
+                <th class="status-cell">状況</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+          <div class="empty-note" id="emptyNote">左の設定を入力すると、通常6本分の投稿予定が表示されます。必要に応じて枠を追加できます。</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="thumb-modal" id="thumbModal" role="dialog" aria-modal="true" aria-labelledby="thumbModalTitle">
+    <div class="thumb-dialog">
+      <div class="thumb-dialog-head">
+        <strong id="thumbModalTitle">サムネ確認</strong>
+        <div class="modal-actions">
+          <button class="save-button" type="button" id="saveThumbPreview">サムネ保存</button>
+          <button class="close-preview" type="button" id="closeThumbPreview" aria-label="閉じる">×</button>
+        </div>
+      </div>
+      <div class="thumb-dialog-body">
+        <img id="thumbPreviewImage" alt="">
+        <div class="thumb-save-hint">サムネ画像をタップして保存</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "representative-video-scheduler-v1";
+    const APP_ACCESS_PASSCODE = "SNova0101";
+    const DB_NAME = "representative-video-scheduler-media";
+    const DB_STORE = "videos";
+    const DEFAULT_VIDEO_COUNT = 6;
+    const weekday = ["日", "月", "火", "水", "木", "金", "土"];
+
+    const form = document.querySelector("#settingsForm");
+    const monthInput = document.querySelector("#month");
+    const shootDateInput = document.querySelector("#shootDate");
+    const startDateInput = document.querySelector("#startDate");
+    const intervalInput = document.querySelector("#interval");
+    const channelInput = document.querySelector("#channel");
+    const titlesInput = document.querySelector("#titles");
+    const sharePasscodeInput = document.querySelector("#sharePasscode");
+    const body = document.querySelector("#scheduleBody");
+    const mediaGrid = document.querySelector("#mediaGrid");
+    const emptyNote = document.querySelector("#emptyNote");
+    const monthLabel = document.querySelector("#monthLabel");
+    const shootLabel = document.querySelector("#shootLabel");
+    const periodLabel = document.querySelector("#periodLabel");
+    const channelLabel = document.querySelector("#channelLabel");
+    const toast = document.querySelector("#toast");
+    const thumbModal = document.querySelector("#thumbModal");
+    const thumbModalTitle = document.querySelector("#thumbModalTitle");
+    const thumbPreviewImage = document.querySelector("#thumbPreviewImage");
+    const closeThumbPreview = document.querySelector("#closeThumbPreview");
+    const saveThumbPreview = document.querySelector("#saveThumbPreview");
+    const appLock = document.querySelector("#appLock");
+    const appPasscodeInput = document.querySelector("#appPasscodeInput");
+    const appUnlockButton = document.querySelector("#appUnlockButton");
+    const appLockError = document.querySelector("#appLockError");
+    const videoCountLabel = document.querySelector("#videoCountLabel");
+
+    let schedule = [];
+    let dbPromise = null;
+    let currentThumbIndex = null;
+    const EMBEDDED_SHARE_STATE = window.__REPRESENTATIVE_VIDEO_SCHEDULE__ || null;
+    const SERVER_SYNC_ENABLED = false;
+    let syncTimer = null;
+
+    function pad(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function setupAppLock() {
+      if (sessionStorage.getItem("representativeSchedulerUnlocked") === "1") return;
+
+      appLock.classList.add("show");
+      appPasscodeInput.focus();
+
+      function unlock() {
+        if (appPasscodeInput.value === APP_ACCESS_PASSCODE) {
+          sessionStorage.setItem("representativeSchedulerUnlocked", "1");
+          appLock.classList.remove("show");
+          appLockError.textContent = "";
+          return;
+        }
+        appLockError.textContent = "パスコードが違います";
+      }
+
+      appUnlockButton.addEventListener("click", unlock);
+      appPasscodeInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") unlock();
+      });
+    }
+
+    function toInputDate(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function parseInputDate(value) {
+      if (!value) return null;
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function formatDate(value) {
+      const date = typeof value === "string" ? parseInputDate(value) : value;
+      if (!date) return "-";
+      return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}（${weekday[date.getDay()]}）`;
+    }
+
+    function formatMonth(value) {
+      if (!value) return "-";
+      const [year, month] = value.split("-");
+      return `${year}年${Number(month)}月`;
+    }
+
+    function defaultState() {
+      const now = new Date();
+      const month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+      const shootDate = new Date(now.getFullYear(), now.getMonth(), 5);
+      const startDate = new Date(now.getFullYear(), now.getMonth(), 8);
+      return {
+        month,
+        shootDate: toInputDate(shootDate),
+        startDate: toInputDate(startDate),
+        interval: "7",
+        channel: "YouTube",
+        sharePasscode: "SNova0101",
+        titles: [
+          "代表が語る今月の方針",
+          "事業づくりで大切にしていること",
+          "お客様から多い質問",
+          "チームの近況とこれから",
+          "サービス改善の裏側",
+          "次月に向けたメッセージ"
+        ].join("\n"),
+        rows: []
+      };
+    }
+
+    function loadState() {
+      if (EMBEDDED_SHARE_STATE) {
+        return { ...defaultState(), ...EMBEDDED_SHARE_STATE };
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return { ...defaultState(), ...saved };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    async function fetchServerState() {
+      try {
+        const response = await fetch("share-state.json", { cache: "no-store" });
+        if (!response.ok) return null;
+        const state = await response.json();
+        if (Array.isArray(state.rows)) {
+          state.rows = state.rows.map((row) => ({
+            ...row,
+            videoUrl: row.videoUrl ? row.videoUrl.replace(/^\/media\//, "media/") : row.videoUrl
+          }));
+        }
+        return state;
+      } catch {
+        return null;
+      }
+    }
+
+    function collectState(options = {}) {
+      const includeVideoData = Boolean(options.includeVideoData);
+      return {
+        month: monthInput.value,
+        shootDate: shootDateInput.value,
+        startDate: startDateInput.value,
+        interval: intervalInput.value,
+        channel: channelInput.value,
+        sharePasscode: sharePasscodeInput.value.trim(),
+        titles: titlesInput.value,
+        rows: schedule.map((row) => ({
+          postDate: row.postDate,
+          title: row.title,
+          memo: row.memo,
+          ready: row.ready,
+          thumbData: row.thumbData,
+          thumbName: row.thumbName,
+          videoUrl: row.videoUrl,
+          videoFileName: row.videoFileName,
+          videoData: includeVideoData ? row.videoData || "" : ""
+        }))
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+      scheduleServerSync();
+    }
+
+    function scheduleServerSync() {
+      if (!SERVER_SYNC_ENABLED) return;
+      window.clearTimeout(syncTimer);
+      syncTimer = window.setTimeout(() => {
+        fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(collectState())
+        }).catch(() => {});
+      }, 500);
+    }
+
+    async function uploadServerFile(index, file) {
+      if (!SERVER_SYNC_ENABLED) return null;
+      const formData = new FormData();
+      formData.append("index", String(index));
+      formData.append("file", file);
+      const response = await fetch("/api/upload-video", {
+        method: "POST",
+        body: formData
+      });
+      if (!response.ok) throw new Error("upload failed");
+      return response.json();
+    }
+
+    function openMediaDb() {
+      if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB is not available"));
+      if (dbPromise) return dbPromise;
+
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.addEventListener("upgradeneeded", () => {
+          request.result.createObjectStore(DB_STORE);
+        });
+        request.addEventListener("success", () => resolve(request.result));
+        request.addEventListener("error", () => reject(request.error));
+      });
+
+      return dbPromise;
+    }
+
+    function videoKey(index) {
+      return `video-${index}`;
+    }
+
+    async function writeVideoFile(index, file) {
+      const db = await openMediaDb();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(DB_STORE, "readwrite");
+        transaction.objectStore(DB_STORE).put({
+          name: file.name,
+          type: file.type,
+          blob: file,
+          updatedAt: Date.now()
+        }, videoKey(index));
+        transaction.addEventListener("complete", resolve);
+        transaction.addEventListener("error", () => reject(transaction.error));
+      });
+    }
+
+    async function readVideoFile(index) {
+      const db = await openMediaDb();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(DB_STORE, "readonly");
+        const request = transaction.objectStore(DB_STORE).get(videoKey(index));
+        request.addEventListener("success", () => resolve(request.result || null));
+        request.addEventListener("error", () => reject(request.error));
+      });
+    }
+
+    async function clearVideoFiles() {
+      try {
+        const db = await openMediaDb();
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readwrite");
+          transaction.objectStore(DB_STORE).clear();
+          transaction.addEventListener("complete", resolve);
+          transaction.addEventListener("error", () => reject(transaction.error));
+        });
+      } catch {
+        // File previews still work even when browser storage is unavailable.
+      }
+    }
+
+    async function deleteVideoFile(index) {
+      try {
+        const db = await openMediaDb();
+        await new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readwrite");
+          transaction.objectStore(DB_STORE).delete(videoKey(index));
+          transaction.addEventListener("complete", resolve);
+          transaction.addEventListener("error", () => reject(transaction.error));
+        });
+      } catch {
+        // Ignore when browser storage is unavailable.
+      }
+    }
+
+    async function setVideoFile(index, file) {
+      if (schedule[index].videoPreviewUrl) URL.revokeObjectURL(schedule[index].videoPreviewUrl);
+      schedule[index].videoPreviewUrl = URL.createObjectURL(file);
+      schedule[index].videoFileName = file.name;
+      schedule[index].videoUrl = "";
+      schedule[index].videoData = "";
+      render();
+      saveState();
+
+      try {
+        await writeVideoFile(index, file);
+        showToast("動画を保存しました");
+      } catch {
+        showToast("動画プレビューを設定しました");
+      }
+
+      try {
+        const uploaded = await uploadServerFile(index, file);
+        if (uploaded?.url) {
+          schedule[index].videoUrl = uploaded.url;
+          schedule[index].videoPreviewUrl = uploaded.url;
+          schedule[index].videoFileName = uploaded.name || file.name;
+          render();
+          saveState();
+          showToast("共有リンクにも動画を保存しました");
+        }
+      } catch {
+        showToast("動画はこのブラウザだけに保存されています");
+      }
+    }
+    async function restoreVideoFiles() {
+      await Promise.all(schedule.map(async (row, index) => {
+        if (row.videoData) {
+          row.videoPreviewUrl = row.videoData;
+          return;
+        }
+
+        if (!row.videoFileName) return;
+        try {
+          const saved = await readVideoFile(index);
+          if (!saved?.blob) return;
+          row.videoPreviewUrl = URL.createObjectURL(saved.blob);
+          row.videoFileName = saved.name || row.videoFileName;
+        } catch {
+          // Keep the filename visible even if the saved blob cannot be restored.
+        }
+      }));
+    }
+
+    async function syncStoredVideosToServer() {
+      if (!SERVER_SYNC_ENABLED) return;
+      let changed = false;
+
+      await Promise.all(schedule.map(async (row, index) => {
+        if (!row.videoFileName || row.videoUrl) return;
+        try {
+          const saved = await readVideoFile(index);
+          if (!saved?.blob) return;
+          const file = new File([saved.blob], saved.name || row.videoFileName, {
+            type: saved.blob.type || "video/mp4"
+          });
+          const uploaded = await uploadServerFile(index, file);
+          if (!uploaded?.url) return;
+          row.videoUrl = uploaded.url;
+          row.videoPreviewUrl = uploaded.url;
+          row.videoFileName = uploaded.name || row.videoFileName;
+          changed = true;
+        } catch {
+          // Keep the local preview if server sync fails.
+        }
+      }));
+
+      if (changed) {
+        render();
+        saveState();
+        showToast("保存済み動画を共有リンクへ反映しました");
+      }
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => resolve(String(reader.result || "")));
+        reader.addEventListener("error", () => reject(reader.error));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function collectShareState(options = {}) {
+      const includeVideos = Boolean(options.includeVideos);
+      const state = collectState({ includeVideoData: includeVideos });
+
+      if (!includeVideos) return state;
+
+      await Promise.all(state.rows.map(async (row, index) => {
+        try {
+          const saved = await readVideoFile(index);
+          if (saved?.blob) {
+            row.videoData = await blobToDataUrl(saved.blob);
+            row.videoFileName = saved.name || row.videoFileName;
+          }
+        } catch {
+          if (schedule[index]?.videoData) row.videoData = schedule[index].videoData;
+        }
+      }));
+
+      return state;
+    }
+
+    function safeFilename(value, fallback) {
+      return String(value || fallback)
+        .replace(/[\\/:*?"<>|]/g, "_")
+        .replace(/\s+/g, "_")
+        .slice(0, 120);
+    }
+
+    function extensionFromDataUrl(dataUrl) {
+      const mime = String(dataUrl).match(/^data:([^;]+);/)?.[1] || "image/png";
+      if (mime.includes("jpeg")) return "jpg";
+      if (mime.includes("webp")) return "webp";
+      if (mime.includes("gif")) return "gif";
+      return "png";
+    }
+
+    function triggerDownload(url, filename) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, body] = String(dataUrl).split(",");
+      const mime = header.match(/^data:([^;]+);/)?.[1] || "application/octet-stream";
+      const binary = atob(body || "");
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    function fileExtension(name, fallback) {
+      const clean = String(name || "").split(/[?#]/)[0];
+      const ext = clean.includes(".") ? clean.split(".").pop().toLowerCase() : "";
+      return ext || fallback;
+    }
+
+    function crc32(bytes) {
+      let crc = -1;
+      for (let index = 0; index < bytes.length; index += 1) {
+        crc ^= bytes[index];
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+        }
+      }
+      return (crc ^ -1) >>> 0;
+    }
+
+    function uint16(value) {
+      return [value & 255, (value >>> 8) & 255];
+    }
+
+    function uint32(value) {
+      return [value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255];
+    }
+
+    function concatBytes(parts) {
+      const length = parts.reduce((sum, part) => sum + part.length, 0);
+      const out = new Uint8Array(length);
+      let offset = 0;
+      parts.forEach((part) => {
+        out.set(part, offset);
+        offset += part.length;
+      });
+      return out;
+    }
+
+    async function makeZip(entries) {
+      const encoder = new TextEncoder();
+      const files = [];
+      const central = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name.replaceAll("\\", "/"));
+        const data = new Uint8Array(await entry.blob.arrayBuffer());
+        const checksum = crc32(data);
+        const local = new Uint8Array([
+          ...uint32(0x04034b50), ...uint16(20), ...uint16(0), ...uint16(0),
+          ...uint16(0), ...uint16(0), ...uint32(checksum), ...uint32(data.length),
+          ...uint32(data.length), ...uint16(nameBytes.length), ...uint16(0)
+        ]);
+        files.push(local, nameBytes, data);
+        central.push(new Uint8Array([
+          ...uint32(0x02014b50), ...uint16(20), ...uint16(20), ...uint16(0),
+          ...uint16(0), ...uint16(0), ...uint16(0), ...uint32(checksum),
+          ...uint32(data.length), ...uint32(data.length), ...uint16(nameBytes.length),
+          ...uint16(0), ...uint16(0), ...uint16(0), ...uint16(0), ...uint32(0),
+          ...uint32(offset)
+        ]), nameBytes);
+        offset += local.length + nameBytes.length + data.length;
+      }
+
+      const centralOffset = offset;
+      const centralBytes = concatBytes(central);
+      const end = new Uint8Array([
+        ...uint32(0x06054b50), ...uint16(0), ...uint16(0), ...uint16(entries.length),
+        ...uint16(entries.length), ...uint32(centralBytes.length), ...uint32(centralOffset),
+        ...uint16(0)
+      ]);
+
+      return new Blob([concatBytes(files), centralBytes, end], { type: "application/zip" });
+    }
+
+    function downloadThumb(index) {
+      const row = schedule[index];
+      if (!row?.thumbData) {
+        showToast("保存するサムネがありません");
+        return;
+      }
+
+      const ext = row.thumbName?.includes(".") ? row.thumbName.split(".").pop() : extensionFromDataUrl(row.thumbData);
+      const name = row.thumbName || `No${row.no}_${row.title}.${ext}`;
+      triggerDownload(row.thumbData, safeFilename(name, `thumbnail-${row.no}.${ext}`));
+      showToast("サムネを保存しました");
+    }
+
+    async function downloadVideo(index) {
+      const row = schedule[index];
+      if (!row) return;
+
+      try {
+        const saved = await readVideoFile(index);
+        if (saved?.blob) {
+          const url = URL.createObjectURL(saved.blob);
+          triggerDownload(url, safeFilename(saved.name || row.videoFileName, `video-${row.no}.mp4`));
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("動画を保存しました");
+          return;
+        }
+      } catch {
+        // Fall through to the live preview URL or external URL.
+      }
+
+      if (row.videoPreviewUrl) {
+        triggerDownload(row.videoPreviewUrl, safeFilename(row.videoFileName, `video-${row.no}.mp4`));
+        showToast("動画を保存しました");
+        return;
+      }
+
+      if (row.videoUrl) {
+        window.open(row.videoUrl, "_blank", "noreferrer");
+        showToast("動画リンクを開きました");
+        return;
+      }
+
+      showToast("保存する動画がありません");
+    }
+
+    function buildSchedule(options = {}) {
+      const forceDates = Boolean(options.forceDates);
+      const startDate = parseInputDate(startDateInput.value);
+      const interval = Number(intervalInput.value || 7);
+      const titles = titlesInput.value
+        .split(/\r?\n/)
+        .map((title) => title.trim())
+        .filter(Boolean);
+      const previousRows = schedule;
+      const rowCount = Math.max(DEFAULT_VIDEO_COUNT, Number(options.count || 0), previousRows.length, titles.length);
+
+      schedule = Array.from({ length: rowCount }, (_, index) => {
+        const postDate = startDate ? new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + interval * index) : null;
+        const previous = previousRows[index] || {};
+        const calculatedDate = postDate ? toInputDate(postDate) : "";
+        return {
+          no: index + 1,
+          postDate: !forceDates && previous.postDate ? previous.postDate : calculatedDate,
+          title: titles[index] || previous.title || `動画${index + 1}`,
+          memo: previous.memo || "",
+          ready: Boolean(previous.ready),
+          thumbData: previous.thumbData || "",
+          thumbName: previous.thumbName || "",
+          videoUrl: previous.videoUrl || "",
+          videoFileName: previous.videoFileName || "",
+          videoData: previous.videoData || "",
+          videoPreviewUrl: previous.videoPreviewUrl || ""
+        };
+      });
+    }
+
+    function render() {
+      monthLabel.textContent = formatMonth(monthInput.value);
+      shootLabel.textContent = formatDate(shootDateInput.value);
+      channelLabel.textContent = channelInput.value || "-";
+
+      if (schedule.length === 0) {
+        periodLabel.textContent = "-";
+        videoCountLabel.textContent = "通常6本・追加可";
+        body.innerHTML = "";
+        mediaGrid.innerHTML = "";
+        emptyNote.style.display = "block";
+        return;
+      }
+
+      const first = schedule[0]?.postDate;
+      const last = schedule[schedule.length - 1]?.postDate;
+      periodLabel.textContent = first && last ? `${formatDate(first)} - ${formatDate(last)}` : "-";
+      videoCountLabel.textContent = `${schedule.length}本分のサムネ・動画を確認`;
+      emptyNote.style.display = "none";
+
+      renderMediaGrid();
+
+      body.innerHTML = schedule.map((row, index) => `
+        <tr>
+          <td class="num">${row.no}</td>
+          <td class="date-cell"><input class="date-input" type="date" data-index="${index}" data-field="postDate" value="${escapeAttribute(row.postDate)}" aria-label="No.${row.no}の投稿日"></td>
+          <td><input class="title-input" data-index="${index}" data-field="title" value="${escapeAttribute(row.title)}"></td>
+          <td class="media-cell">
+            <div class="file-control">
+              <input type="file" accept="image/*" data-index="${index}" data-field="thumbFile" aria-label="No.${row.no}のサムネ画像">
+              <button class="preview-thumb" type="button" data-index="${index}" data-action="previewThumb" ${row.thumbData ? "" : "disabled"}>${row.thumbName ? escapeHtml(row.thumbName) : "未設定"}</button>
+            </div>
+          </td>
+          <td class="media-cell">
+            <div class="file-control">
+              <input class="url-input" data-index="${index}" data-field="videoUrl" value="${escapeAttribute(row.videoUrl)}" placeholder="動画URL">
+              <input type="file" accept="video/*" data-index="${index}" data-field="videoFile" aria-label="No.${row.no}の動画ファイル">
+              <span class="file-name">${row.videoFileName ? escapeHtml(row.videoFileName) : "URLまたはファイル"}</span>
+            </div>
+          </td>
+          <td><input class="memo-input" data-index="${index}" data-field="memo" value="${escapeAttribute(row.memo)}" placeholder="撮影メモ・編集指示"></td>
+          <td class="status-cell">
+            <button class="status ${row.ready ? "ready" : ""}" type="button" data-index="${index}" data-field="ready">${row.ready ? "準備OK" : "未完了"}</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeAttribute(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderMediaGrid() {
+      mediaGrid.innerHTML = schedule.map((row, index) => `
+        <article class="video-card">
+          <button class="thumb" type="button" data-index="${index}" data-action="previewThumb" aria-label="No.${row.no}のサムネを確認">
+            ${row.thumbData ? `<img src="${escapeAttribute(row.thumbData)}" alt="${escapeAttribute(row.title)}のサムネ">` : `<span>No.${row.no}<br>${escapeHtml(row.title)}</span>`}
+          </button>
+          <div class="card-body">
+            <div class="card-meta">
+              <span>No.${row.no}</span>
+              <span>${formatDate(row.postDate)}</span>
+            </div>
+            <p class="card-title">${escapeHtml(row.title)}</p>
+            ${renderVideoPreview(row)}
+            <div class="card-actions">
+              <label class="upload-button">
+                動画を入れる
+                <input type="file" accept="video/*" data-index="${index}" data-field="videoFile">
+              </label>
+              <label class="upload-button">
+                サムネを入れる
+                <input type="file" accept="image/*" data-index="${index}" data-field="thumbFile">
+              </label>
+              <button class="save-button" type="button" data-index="${index}" data-action="downloadVideo">動画を保存</button>
+              <button class="save-button" type="button" data-index="${index}" data-action="downloadThumb">サムネ保存</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderVideoPreview(row) {
+      if (row.videoPreviewUrl) {
+        return `<video class="video-preview" controls src="${escapeAttribute(row.videoPreviewUrl)}"></video>`;
+      }
+
+      if (row.videoData) {
+        return `<video class="video-preview" controls src="${escapeAttribute(row.videoData)}"></video>`;
+      }
+
+      if (row.videoUrl) {
+        return `<video class="video-preview" controls src="${escapeAttribute(row.videoUrl)}"></video>`;
+      }
+
+      return `<div class="video-empty">動画未設定</div>`;
+    }
+
+    function renumberSchedule() {
+      schedule.forEach((row, index) => {
+        row.no = index + 1;
+      });
+    }
+
+    function addVideoSlot() {
+      const index = schedule.length;
+      const interval = Number(intervalInput.value || 7);
+      const previous = schedule[index - 1];
+      let postDate = "";
+      if (previous?.postDate) {
+        const base = parseInputDate(previous.postDate);
+        if (base) {
+          postDate = toInputDate(new Date(base.getFullYear(), base.getMonth(), base.getDate() + interval));
+        }
+      }
+      if (!postDate) {
+        const startDate = parseInputDate(startDateInput.value);
+        if (startDate) {
+          postDate = toInputDate(new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + interval * index));
+        }
+      }
+
+      schedule.push({
+        no: index + 1,
+        postDate,
+        title: `動画${index + 1}`,
+        memo: "",
+        ready: false,
+        thumbData: "",
+        thumbName: "",
+        videoUrl: "",
+        videoFileName: "",
+        videoData: "",
+        videoPreviewUrl: ""
+      });
+      renumberSchedule();
+      render();
+      saveState();
+      showToast(`No.${index + 1}を追加しました`);
+    }
+
+    async function clearAllForNewMonth() {
+      if (!window.confirm("全ての予定・動画・サムネを削除して、空の6枠に戻します。よろしいですか？")) return;
+      schedule.forEach((row) => {
+        if (row.videoPreviewUrl && row.videoPreviewUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(row.videoPreviewUrl);
+        }
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      await clearVideoFiles();
+      titlesInput.value = "";
+      schedule = [];
+      buildSchedule({ forceDates: true, count: DEFAULT_VIDEO_COUNT });
+      render();
+      saveState();
+      showToast("全て削除して6枠に戻しました");
+    }
+
+    function makeCsv() {
+      const header = ["No", "投稿日", "投稿先", "タイトル", "サムネ", "動画", "メモ", "状況", "収録日"];
+      const rows = schedule.map((row) => [
+        row.no,
+        formatDate(row.postDate),
+        channelInput.value,
+        row.title,
+        row.thumbName || "",
+        row.videoUrl || row.videoFileName || "",
+        row.memo,
+        row.ready ? "準備OK" : "未完了",
+        formatDate(shootDateInput.value)
+      ]);
+      return [header, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+    }
+
+    async function buildShareHtml(options = {}) {
+      const state = await collectShareState({ includeVideos: Boolean(options.includeVideos) });
+      const source = document.documentElement.outerHTML;
+      const escapedState = JSON.stringify(JSON.stringify(state))
+        .replaceAll("<", "\\u003c")
+        .replaceAll(">", "\\u003e")
+        .replaceAll("&", "\\u0026");
+      const bootstrap = `<script>window.__REPRESENTATIVE_VIDEO_SCHEDULE__=JSON.parse(${escapedState});<\\/script>`;
+      return "<!doctype html>\n" + source.replace("<head>", `<head>\n  ${bootstrap}`);
+    }
+
+    async function downloadShareHtml() {
+      saveState();
+      showToast("動画入り共有HTMLを作成中です");
+      const blob = new Blob([await buildShareHtml({ includeVideos: true })], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const filename = `代表動画投稿スケジュール_共有用_${monthInput.value || "schedule"}.html`;
+      triggerDownload(url, safeFilename(filename, "代表動画投稿スケジュール_共有用.html"));
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("共有用HTMLを保存しました");
+    }
+
+    async function downloadPublicIndex() {
+      saveState();
+      showToast("公開用index.htmlを作成中です");
+      const blob = new Blob([await buildShareHtml({ includeVideos: false })], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, "index.html");
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("index.htmlを保存しました（動画はZIP推奨）");
+    }
+
+    function buildPublicViewerHtml(state) {
+      const json = JSON.stringify(state)
+        .replaceAll("<", "\\u003c")
+        .replaceAll(">", "\\u003e")
+        .replaceAll("&", "\\u0026");
+      return `<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>代表動画 投稿スケジュール</title>
+  <style>
+    body{margin:0;background:#f8fafc;color:#202124;font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif}
+    .lock{position:fixed;inset:0;z-index:10;display:none;place-items:center;background:#f8fafc;padding:20px}
+    .lock.show{display:grid}
+    .lock-box{width:min(420px,100%);border:1px solid #d8dee8;border-radius:8px;background:#fff;padding:20px;box-shadow:0 10px 24px rgba(31,41,55,.1)}
+    .lock-box h1{font-size:24px;margin:0 0 8px}
+    .lock-box p{color:#667085;line-height:1.7;margin:0 0 14px}
+    .lock-box input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;margin-bottom:10px;font:inherit}
+    .lock-box button{width:100%;min-height:42px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:800;cursor:pointer}
+    .lock-error{min-height:20px;color:#b42318;font-size:13px;margin-top:8px}
+    main{width:min(1120px,calc(100% - 28px));margin:0 auto;padding:28px 0 42px}
+    h1{margin:0 0 8px;font-size:clamp(26px,4vw,40px)}
+    .lead{margin:0 0 20px;color:#667085;line-height:1.7}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:start}
+    article{border:1px solid #d8dee8;border-radius:8px;background:#fff;overflow:hidden;box-shadow:0 10px 24px rgba(31,41,55,.1);max-width:320px;width:100%;justify-self:center}
+    .thumb{aspect-ratio:9/16;background:linear-gradient(135deg,#0f766e,#1f2937 62%,#c2410c);display:grid;place-items:center;color:#fff;font-weight:800;text-align:center}
+    .thumb img,.video{width:100%;height:100%;display:block;object-fit:cover;object-position:center}
+    .body{padding:12px}
+    .meta{display:flex;justify-content:space-between;gap:8px;color:#667085;font-size:12px;font-weight:700;margin-bottom:8px}
+    h2{margin:0 0 10px;font-size:15px;line-height:1.5}
+    .memo{color:#475467;font-size:13px;line-height:1.6;white-space:pre-wrap}
+    .video{aspect-ratio:9/16;background:#111827;border-radius:8px;margin-top:10px;max-height:560px}
+    .empty{display:grid;place-items:center;aspect-ratio:9/16;border:1px dashed #b9c3d0;border-radius:8px;color:#667085;background:#f8fafc;margin-top:10px}
+    table{width:100%;border-collapse:collapse;margin-top:18px;background:#fff;border:1px solid #d8dee8;border-radius:8px;overflow:hidden}
+    th,td{border-bottom:1px solid #d8dee8;padding:10px;text-align:left;font-size:14px}
+    th{background:#eef4f7;color:#344054;font-size:12px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto;white-space:nowrap}}
+  </style>
+</head>
+<body>
+  <div class="lock" id="lock">
+    <div class="lock-box">
+      <h1>パスコード入力</h1>
+      <p>このページはリンクを知っている人向けです。共有されたパスコードを入力してください。</p>
+      <input id="passcodeInput" type="password" autocomplete="off" placeholder="パスコード">
+      <button id="unlockButton" type="button">開く</button>
+      <div class="lock-error" id="lockError"></div>
+    </div>
+  </div>
+  <main>
+    <h1>代表動画 投稿スケジュール</h1>
+    <p class="lead" id="summary"></p>
+    <section class="grid" id="grid"></section>
+    <table>
+      <thead><tr><th>No.</th><th>投稿日</th><th>タイトル</th><th>メモ</th><th>状況</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script>
+    const DATA=${json};
+    const PASSCODE=DATA.sharePasscode||"";
+    const weekday=["日","月","火","水","木","金","土"];
+    const pad=(v)=>String(v).padStart(2,"0");
+    const esc=(v)=>String(v||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    function fmt(value){ if(!value)return "-"; const [y,m,d]=value.split("-").map(Number); const date=new Date(y,m-1,d); return \`\${y}/\${pad(m)}/\${pad(d)}（\${weekday[date.getDay()]}）\`; }
+    function renderPage(){
+      document.querySelector("#summary").textContent=\`\${DATA.channel||"-"} / 収録日 \${fmt(DATA.shootDate)}\`;
+      document.querySelector("#grid").innerHTML=DATA.rows.map((row,index)=>\`
+      <article>
+        <div class="thumb">\${row.thumbSrc?\`<img src="\${esc(row.thumbSrc)}" alt="\${esc(row.title)}のサムネ">\`:\`No.\${index+1}<br>\${esc(row.title)}\`}</div>
+        <div class="body">
+          <div class="meta"><span>No.\${index+1}</span><span>\${fmt(row.postDate)}</span></div>
+          <h2>\${esc(row.title)}</h2>
+          <div class="memo">\${esc(row.memo)}</div>
+          \${row.videoSrc?\`<video class="video" controls src="\${esc(row.videoSrc)}"></video>\`: row.videoUrl?\`<p><a href="\${esc(row.videoUrl)}" target="_blank" rel="noreferrer">動画リンクを開く</a></p>\`:\`<div class="empty">動画未設定</div>\`}
+        </div>
+      </article>\`).join("");
+      document.querySelector("#rows").innerHTML=DATA.rows.map((row,index)=>\`<tr><td>\${index+1}</td><td>\${fmt(row.postDate)}</td><td>\${esc(row.title)}</td><td>\${esc(row.memo)}</td><td>\${row.ready?"準備OK":"未完了"}</td></tr>\`).join("");
+    }
+    function unlock(){
+      const input=document.querySelector("#passcodeInput");
+      if(input.value===PASSCODE){sessionStorage.setItem("videoScheduleUnlocked","1");document.querySelector("#lock").classList.remove("show");renderPage();return;}
+      document.querySelector("#lockError").textContent="パスコードが違います";
+    }
+    if(PASSCODE && sessionStorage.getItem("videoScheduleUnlocked")!=="1"){
+      document.querySelector("#lock").classList.add("show");
+      document.querySelector("#unlockButton").addEventListener("click",unlock);
+      document.querySelector("#passcodeInput").addEventListener("keydown",(event)=>{if(event.key==="Enter")unlock();});
+      document.querySelector("#passcodeInput").focus();
+    }else{
+      renderPage();
+    }
+  <\/script>
+</body>
+</html>`;
+    }
+
+    async function buildPublicZip() {
+      const state = collectState({ includeVideoData: false });
+      const publicState = {
+        month: state.month,
+        shootDate: state.shootDate,
+        startDate: state.startDate,
+        channel: state.channel,
+        sharePasscode: state.sharePasscode || "",
+        rows: state.rows.map((row) => ({ ...row, thumbData: "", videoData: "", thumbSrc: "", videoSrc: "" }))
+      };
+      const entries = [];
+
+      for (let index = 0; index < schedule.length; index += 1) {
+        const row = schedule[index];
+        const publicRow = publicState.rows[index];
+
+        if (row.thumbData) {
+          const ext = fileExtension(row.thumbName, extensionFromDataUrl(row.thumbData));
+          const name = `assets/thumb-${index + 1}.${ext}`;
+          entries.push({ name, blob: dataUrlToBlob(row.thumbData) });
+          publicRow.thumbSrc = name;
+        }
+
+        try {
+          const saved = await readVideoFile(index);
+          if (saved?.blob) {
+            const ext = fileExtension(saved.name || row.videoFileName, "mp4");
+            const name = `assets/video-${index + 1}.${ext}`;
+            entries.push({ name, blob: saved.blob });
+            publicRow.videoSrc = name;
+            publicRow.videoFileName = saved.name || row.videoFileName;
+          } else if (row.videoData) {
+            const ext = fileExtension(row.videoFileName, "mp4");
+            const name = `assets/video-${index + 1}.${ext}`;
+            entries.push({ name, blob: dataUrlToBlob(row.videoData) });
+            publicRow.videoSrc = name;
+          }
+        } catch {
+          if (row.videoData) {
+            const ext = fileExtension(row.videoFileName, "mp4");
+            const name = `assets/video-${index + 1}.${ext}`;
+            entries.push({ name, blob: dataUrlToBlob(row.videoData) });
+            publicRow.videoSrc = name;
+          }
+        }
+      }
+
+      entries.unshift({ name: "index.html", blob: new Blob([buildPublicViewerHtml(publicState)], { type: "text/html;charset=utf-8" }) });
+      return makeZip(entries);
+    }
+
+    async function downloadPublicZip() {
+      saveState();
+      showToast("公開用ZIPを作成中です");
+      const zip = await buildPublicZip();
+      const url = URL.createObjectURL(zip);
+      triggerDownload(url, safeFilename(`代表動画投稿スケジュール_公開用_${monthInput.value || "schedule"}.zip`, "代表動画投稿スケジュール_公開用.zip"));
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("公開用ZIPを保存しました");
+    }
+
+    async function copyShareLink() {
+      saveState();
+      const html = await buildShareHtml({ includeVideos: false });
+      const url = `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
+
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("共有リンクをコピーしました（動画はHTML保存で共有）");
+      } catch {
+        showToast("共有リンクをコピーできませんでした");
+      }
+    }
+
+    async function copyPublishSteps() {
+      const steps = [
+        "0. 必要なら「共有パスコード」を設定する",
+        "1. このアプリで「公開用ZIP保存」を押す",
+        "2. 保存されたZIPを展開し、出てきたフォルダを https://app.netlify.com/drop にドラッグ&ドロップする",
+        "3. 表示された https://... のURLを相手に送る",
+        "4. パスコードを設定した場合は、URLとは別メッセージでパスコードを送る"
+      ].join("\n");
+
+      try {
+        await navigator.clipboard.writeText(steps);
+        showToast("公開手順をコピーしました");
+      } catch {
+        showToast("公開手順をコピーできませんでした");
+      }
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function openThumbPreview(index) {
+      const row = schedule[index];
+      if (!row?.thumbData) {
+        showToast("先にサムネを入れてください");
+        return;
+      }
+
+      thumbModalTitle.textContent = `No.${row.no} ${row.title}`;
+      thumbPreviewImage.src = row.thumbData;
+      thumbPreviewImage.alt = `${row.title}のサムネ`;
+      currentThumbIndex = index;
+      thumbModal.classList.add("show");
+      closeThumbPreview.focus();
+    }
+
+    function closeThumbModal() {
+      thumbModal.classList.remove("show");
+      thumbPreviewImage.removeAttribute("src");
+      currentThumbIndex = null;
+    }
+
+    async function hydrate() {
+      const localState = loadState();
+      const serverState = await fetchServerState();
+      const state = serverState ? { ...localState, ...serverState } : localState;
+      monthInput.value = state.month;
+      shootDateInput.value = state.shootDate;
+      startDateInput.value = state.startDate;
+      intervalInput.value = state.interval;
+      channelInput.value = state.channel;
+      sharePasscodeInput.value = state.sharePasscode || "";
+      titlesInput.value = state.titles;
+      buildSchedule({ count: Math.max(DEFAULT_VIDEO_COUNT, state.rows?.length || 0) });
+      state.rows.forEach((row, index) => {
+        if (!schedule[index]) return;
+        schedule[index].postDate = row.postDate || schedule[index].postDate;
+        schedule[index].title = row.title || schedule[index].title;
+        schedule[index].memo = row.memo || "";
+        schedule[index].ready = Boolean(row.ready);
+        schedule[index].thumbData = row.thumbData || "";
+        schedule[index].thumbName = row.thumbName || "";
+        schedule[index].videoUrl = row.videoUrl || "";
+        schedule[index].videoFileName = row.videoFileName || "";
+        schedule[index].videoData = row.videoData || "";
+        if (schedule[index].videoUrl.startsWith("/media/")) {
+          schedule[index].videoPreviewUrl = schedule[index].videoUrl;
+        }
+      });
+      await restoreVideoFiles();
+      await syncStoredVideosToServer();
+      render();
+      saveState();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      buildSchedule({ forceDates: true });
+      render();
+      saveState();
+      showToast(`${schedule.length}本分の予定を作成しました`);
+    });
+
+    form.addEventListener("input", (event) => {
+      if (["month", "shootDate", "startDate", "interval", "channel", "titles", "sharePasscode"].includes(event.target.name)) {
+        buildSchedule({ forceDates: ["startDate", "interval"].includes(event.target.name) });
+        render();
+      }
+      saveState();
+    });
+
+    body.addEventListener("input", async (event) => {
+      const index = Number(event.target.dataset.index);
+      const field = event.target.dataset.field;
+      if (!Number.isInteger(index) || !field || !schedule[index]) return;
+      schedule[index][field] = event.target.value;
+      if (field === "postDate") {
+        render();
+      } else if (field === "videoUrl") {
+        if (schedule[index].videoPreviewUrl && schedule[index].videoPreviewUrl.startsWith("blob:")) {
+          URL.revokeObjectURL(schedule[index].videoPreviewUrl);
+        }
+        schedule[index].videoPreviewUrl = event.target.value;
+        schedule[index].videoFileName = "";
+        schedule[index].videoData = "";
+        await deleteVideoFile(index);
+        renderMediaGrid();
+      } else if (field === "title") {
+        renderMediaGrid();
+      }
+      saveState();
+    });
+
+    async function handleMediaFileChange(event) {
+      const index = Number(event.target.dataset.index);
+      const field = event.target.dataset.field;
+      const file = event.target.files?.[0];
+      if (!Number.isInteger(index) || !field || !file || !schedule[index]) return;
+
+      if (field === "thumbFile") {
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          schedule[index].thumbData = String(reader.result || "");
+          schedule[index].thumbName = file.name;
+          render();
+          saveState();
+          showToast("サムネを設定しました");
+        });
+        reader.readAsDataURL(file);
+      }
+
+      if (field === "videoFile") {
+        await setVideoFile(index, file);
+      }
+    }
+
+    body.addEventListener("change", handleMediaFileChange);
+    mediaGrid.addEventListener("change", handleMediaFileChange);
+
+    body.addEventListener("click", (event) => {
+      const previewButton = event.target.closest("[data-action='previewThumb']");
+      if (previewButton) {
+        openThumbPreview(Number(previewButton.dataset.index));
+        return;
+      }
+
+      const button = event.target.closest("button[data-field='ready']");
+      if (!button) return;
+      const index = Number(button.dataset.index);
+      schedule[index].ready = !schedule[index].ready;
+      render();
+      saveState();
+    });
+
+    mediaGrid.addEventListener("click", (event) => {
+      const downloadVideoButton = event.target.closest("[data-action='downloadVideo']");
+      if (downloadVideoButton) {
+        downloadVideo(Number(downloadVideoButton.dataset.index));
+        return;
+      }
+
+      const downloadThumbButton = event.target.closest("[data-action='downloadThumb']");
+      if (downloadThumbButton) {
+        downloadThumb(Number(downloadThumbButton.dataset.index));
+        return;
+      }
+
+      const previewButton = event.target.closest("[data-action='previewThumb']");
+      if (!previewButton) return;
+      openThumbPreview(Number(previewButton.dataset.index));
+    });
+
+    closeThumbPreview.addEventListener("click", closeThumbModal);
+
+    saveThumbPreview.addEventListener("click", () => {
+      if (currentThumbIndex === null) return;
+      downloadThumb(currentThumbIndex);
+    });
+
+    thumbPreviewImage.addEventListener("click", () => {
+      if (currentThumbIndex === null) return;
+      downloadThumb(currentThumbIndex);
+    });
+
+    thumbModal.addEventListener("click", (event) => {
+      if (event.target === thumbModal) closeThumbModal();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && thumbModal.classList.contains("show")) {
+        closeThumbModal();
+      }
+    });
+
+    document.querySelector("#copyCsv").addEventListener("click", async () => {
+      if (schedule.length === 0) buildSchedule();
+      const csv = makeCsv();
+      try {
+        await navigator.clipboard.writeText(csv);
+        showToast("CSVをコピーしました");
+      } catch {
+        showToast("コピーできませんでした");
+      }
+    });
+
+    document.querySelector("#downloadCsv").addEventListener("click", () => {
+      if (schedule.length === 0) buildSchedule();
+      const blob = new Blob(["\ufeff" + makeCsv()], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `代表動画投稿スケジュール_${monthInput.value || "month"}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("CSVを保存しました");
+    });
+
+    document.querySelector("#downloadShareHtml").addEventListener("click", downloadShareHtml);
+    document.querySelector("#copyShareLink").addEventListener("click", copyShareLink);
+    document.querySelector("#downloadPublicIndex").addEventListener("click", downloadPublicIndex);
+    document.querySelector("#downloadPublicZip").addEventListener("click", downloadPublicZip);
+    document.querySelector("#copyPublishSteps").addEventListener("click", copyPublishSteps);
+    document.querySelector("#addVideoSlot").addEventListener("click", addVideoSlot);
+    document.querySelector("#clearAll").addEventListener("click", clearAllForNewMonth);
+
+    document.querySelector("#reset").addEventListener("click", async () => {
+      localStorage.removeItem(STORAGE_KEY);
+      await clearVideoFiles();
+      schedule = [];
+      await hydrate();
+      showToast("初期状態に戻しました");
+    });
+
+    setupAppLock();
+    hydrate();
+  </script>
+</body>
+</html>
